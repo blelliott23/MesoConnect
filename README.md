@@ -10,7 +10,7 @@ MesoConnect is a human 7 T diffusion tractography atlas of seven bilateral mesol
 | --- | --- |
 | Learn what MesoConnect contains | [Tutorial introduction](https://mesoconnect.vercel.app/docs/) |
 | Download the complete atlas | [MesoConnect Atlas ZIP](downloads/MesoConnect_Atlas.zip) |
-| Browse individual NIfTI maps | [`data/MesoConnect_Atlas/`](data/MesoConnect_Atlas) |
+| Browse individual atlas maps and tractograms | [`data/MesoConnect_Atlas/`](data/MesoConnect_Atlas) |
 | Apply the atlas to participant data | [Nine-step workflow](https://mesoconnect.vercel.app/docs/workflow/overview) |
 | Extract tract-level or nodewise microstructure | [Node-profile workflow](https://mesoconnect.vercel.app/docs/workflow/node-profiles) |
 | Inspect nodewise results interactively | [Node-wise Tract Explorer](https://mesoconnect.vercel.app/explorer/) |
@@ -22,7 +22,7 @@ MesoConnect is a human 7 T diffusion tractography atlas of seven bilateral mesol
 
 | Location | Contents |
 | --- | --- |
-| [`data/MesoConnect_Atlas/`](data/MesoConnect_Atlas) | Canonical atlas data: 28 NIfTI maps, subject counts, the MNI reference, documentation, and licensing notices |
+| [`data/MesoConnect_Atlas/`](data/MesoConnect_Atlas) | Canonical atlas data: 28 NIfTI maps, 14 tractograms, subject counts, the MNI reference, documentation, and licensing notices |
 | [`analysis-code/`](analysis-code) | Manuscript and downstream analysis scripts for tractography, atlas construction, cleaning, NODDI, tractometry, and endpoint analyses |
 | [`downloads/`](downloads) | Ready-to-download atlas and analysis-code ZIP archives with SHA-256 checksums |
 | [`examples/`](examples) | Annotated atlas-application example |
@@ -39,14 +39,15 @@ There is one canonical atlas-data tree: `data/MesoConnect_Atlas/`. The atlas ZIP
 - [Browse the individual atlas files](data/MesoConnect_Atlas)
 - [Review the third-party anatomical ROI sources](ROI_RESOURCES.md)
 
-The package contains 28 atlas maps: seven pathways, two hemispheres, and two map types. It also contains `mesoconnect_subject_counts.csv`, the FSL MNI152 1 mm brain reference, package documentation, and licensing notices. Its checksum is stored in [`downloads/MesoConnect_Atlas.zip.sha256`](downloads/MesoConnect_Atlas.zip.sha256).
+The package contains 28 atlas maps and 14 group-average streamline tractograms for seven bilateral pathways. It also contains `mesoconnect_subject_counts.csv`, the FSL MNI152 1 mm brain reference, package documentation, and licensing notices. Its checksum is stored in [`downloads/MesoConnect_Atlas.zip.sha256`](downloads/MesoConnect_Atlas.zip.sha256).
 
-## Atlas map types
+## Atlas file types
 
-Each pathway folder contains four files:
+Each pathway folder contains six files:
 
 - Left and right `*_overlap_prop.nii.gz` continuous participant-overlap proportion maps.
 - Left and right `*_thr50.nii.gz` binary 50% consensus maps.
+- Left and right `*.tck` group-average streamline tractograms in the same MNI space.
 
 Subject denominators are reported in `data/MesoConnect_Atlas/mesoconnect_subject_counts.csv`. Other thresholds can be derived from an overlap-proportion map and should be saved outside the canonical atlas folders.
 
@@ -56,7 +57,7 @@ The primary tutorial is deployed by Vercel from this repository's [`website/`](w
 
 https://mesoconnect.vercel.app/
 
-The source was synchronized from [DiffusionTensorImaging-Repos/MesoConnect-Tutorial](https://github.com/DiffusionTensorImaging-Repos/MesoConnect-Tutorial), whose GitHub Pages deployment remains available at https://diffusiontensorimaging-repos.github.io/MesoConnect-Tutorial/. The Vercel build uses the version committed here, so pushes to `main` automatically update the Vercel site. Upstream tutorial changes should be synchronized into `website/` before they are published on Vercel.
+Edit the tutorial in [DiffusionTensorImaging-Repos/MesoConnect-Tutorial](https://github.com/DiffusionTensorImaging-Repos/MesoConnect-Tutorial), which also publishes to [GitHub Pages](https://diffusiontensorimaging-repos.github.io/MesoConnect-Tutorial/). The [sync workflow](.github/workflows/sync-tutorial.yml) checks upstream `main` hourly, verifies the atlas ZIP and builds the site before pushing the tutorial and atlas to this repository. Vercel deploys from those pushes to `main`.
 
 ### Legacy static site
 

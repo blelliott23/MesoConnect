@@ -5,9 +5,9 @@ This directory contains the Docusaurus source that Vercel builds for the MesoCon
 - Primary website: https://mesoconnect.vercel.app/
 - GitHub Pages copy: https://diffusiontensorimaging-repos.github.io/MesoConnect-Tutorial/
 - Upstream source: https://github.com/DiffusionTensorImaging-Repos/MesoConnect-Tutorial
-- Snapshot source commit: `8c747183cab6f3ac66400eaf0844c212744a5a44`
+- Imported source commit: [`.github/mesoconnect-upstream`](../.github/mesoconnect-upstream)
 
-The source replaces the former static website that was stored in this repository. Vercel is connected to the main MesoConnect repository and uses `website/` as its project root, so pushes to `main` deploy this copy. Changes here do not update the separate GitHub Pages deployment; synchronize changes with the upstream tutorial repository when both versions should match.
+Vercel uses `website/` as its project root and deploys each synchronized update on `main`. Edit the tutorial upstream so changes reach both sites.
 
 ## Site contents
 
@@ -42,14 +42,10 @@ Build and validate the static site with:
 npm run build
 ```
 
-The default build uses the GitHub Pages base path. To reproduce Vercel's root-path build locally, use:
-
-```bash
-VERCEL=1 npm run build
-```
-
-The production build is written to `build/`, which is ignored by Git.
+The build uses Vercel's root path and writes the site to `build/`, which is ignored by Git.
 
 ## Synchronizing from upstream
 
-When the upstream tutorial changes, copy its tracked source files into this directory while excluding the upstream `.git/` directory and `.github/` deployment workflow. Record the imported upstream commit in this README and run `npm ci && npm run build` before committing the synchronized snapshot.
+The [sync workflow](../.github/workflows/sync-tutorial.yml) checks upstream `main` at 23 minutes past each hour. It can also be run manually from GitHub Actions. It verifies the upstream atlas ZIP checksum, builds the Vercel site, and commits the website, ZIPs, and extracted atlas files together. It preserves this README and `vercel.json`, and adapts the upstream site URL and static links for the Vercel domain.
+
+After 35 days without a commit on `main`, the workflow makes an empty commit to keep the schedule active through GitHub's 60-day public-repository inactivity limit.

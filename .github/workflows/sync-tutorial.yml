@@ -1,0 +1,115 @@
+name: Sync MesoConnect tutorial and atlas
+
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: mesoconnect-upstream-sync
+
+env:
+  UPSTREAM_REPO: DiffusionTensorImaging-Repos/MesoConnect-Tutorial
+
+jobs:
+  validate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      base: ${{ steps.plan.outputs.base }}
+      upstream: ${{ steps.plan.outputs.upstream }}
+      operation: ${{ steps.plan.outputs.operation }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Check upstream main
+        id: plan
+        shell: bash
+        run: |
+          upstream="$(git ls-remote "https://github.com/$UPSTREAM_REPO.git" refs/heads/main | cut -f1)"
+          [[ "$upstream" =~ ^[0-9a-f]{40}$ ]]
+          current="$(cat .github/mesoconnect-upstream 2>/dev/null || true)"
+          operation=none
+          if [[ "$upstream" != "$current" ]]; then
+            operation=sync
+          elif (( $(date +%s) - $(git show -s --format=%ct HEAD) >= 35 * 86400 )); then
+            # GitHub disables scheduled workflows in public repositories after 60 inactive days.
+            operation=keepalive
+          fi
+          {
+            echo "base=$(git rev-parse HEAD)"
+            echo "upstream=$upstream"
+            echo "operation=$operation"
+          } >> "$GITHUB_OUTPUT"
+          echo "Upstream: $upstream. Operation: $operation."
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        if: steps.plan.outputs.operation == 'sync'
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ steps.plan.outputs.upstream }}
+          path: .upstream-tutorial
+          persist-credentials: false
+
+      - name: Import and verify atlas checksum
+        if: steps.plan.outputs.operation == 'sync'
+        run: python3 .github/scripts/sync-tutorial.py .upstream-tutorial
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        if: steps.plan.outputs.operation == 'sync'
+        with:
+          node-version: 22
+
+      - name: Build the Vercel website
+        if: steps.plan.outputs.operation == 'sync'
+        working-directory: website
+        env:
+          VERCEL: '1'
+        run: |
+          npm ci
+          npm run build
+
+  publish:
+    needs: validate
+    if: needs.validate.outputs.operation == 'sync' || needs.validate.outputs.operation == 'keepalive'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ needs.validate.outputs.base }}
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        if: needs.validate.outputs.operation == 'sync'
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ needs.validate.outputs.upstream }}
+          path: .upstream-tutorial
+          persist-credentials: false
+
+      - name: Commit and push the validated snapshot
+        env:
+          OPERATION: ${{ needs.validate.outputs.operation }}
+          UPSTREAM_SHA: ${{ needs.validate.outputs.upstream }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if [[ "$OPERATION" == 'sync' ]]; then
+            python3 .github/scripts/sync-tutorial.py .upstream-tutorial
+            git add --all --force -- website data/MesoConnect_Atlas \
+              downloads/MesoConnect_Atlas.zip downloads/MesoConnect_Atlas.zip.sha256 \
+              .github/mesoconnect-upstream
+            git commit -m "Sync MesoConnect tutorial at ${UPSTREAM_SHA:0:12}" \
+              -m "Upstream: https://github.com/$UPSTREAM_REPO/commit/$UPSTREAM_SHA"
+          else
+            git commit --allow-empty -m "Keep MesoConnect's scheduled sync active"
+          fi
+          git push origin HEAD:refs/heads/main
