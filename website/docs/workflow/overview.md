@@ -7,13 +7,15 @@ title: "Workflow overview"
 
 The workflow comprises nine steps applied to one tract at a time (Figure 1). Step 1 is performed once per participant and reused across tracts. Steps 2 through 9 are repeated for each tract by changing the tract name and the seed, target and atlas files in the configuration.
 
+Every figure and every illustrative value on the nine workflow pages derives from the ventral tegmental area (VTA) to hippocampus pathway, including its anterior and posterior divisions in both hemispheres. This pathway illustrates the procedure, which applies unchanged to all seven bilateral pathways. [Step 5](../workflow/tractography) lists the recommended fibre orientation distribution amplitude cutoffs and length bounds by tract family; [the downloads page](../atlas/downloads) specifies where to obtain each pathway's seed and target regions and identifies their source atlases.
+
 **Figure 1**
 
 *Sequence of the Corridor Workflow*
 
 ```mermaid
 flowchart TD
-  A[Preprocessed diffusion data and T1<br/>preprocessing tutorial or QSIPrep] --> B[Step 1 Registration<br/>ANTs SyN, MNI to T1]
+  A[Preprocessed diffusion data and T1] --> B[Step 1 Registration<br/>ANTs SyN, MNI to T1]
   B --> C[Step 2 Region warping<br/>seed, target, atlas]
   C --> D[Step 3 Corridor construction<br/>dilate, add seed and target, invert]
   D --> E[Step 4 Cutoff selection<br/>pilot sweep and comparison]
@@ -29,7 +31,7 @@ flowchart TD
 
 ## Inputs
 
-Table 1 lists the per-participant inputs. When the T1 image is already aligned to the diffusion image, as in Human Connectome Project data, no affine matrix is needed: `T1_TO_DWI` is set to `header` in the configuration and the warp script resamples by image header. With the default, `matrix`, a participant without a matrix is reported as missing an input.
+Every input below comes from preprocessing; the [Diffusion MRI Preprocessing tutorial](https://diffusiontensorimaging-repos.github.io/Diffusion-MRI-Preprocessing/docs/intro) produces them, and its [required outputs page](https://diffusiontensorimaging-repos.github.io/Diffusion-MRI-Preprocessing/docs/pipeline/required-outputs) names the step that writes each one. Table 1 lists them per participant. When the T1 image is already aligned to the diffusion image, as in Human Connectome Project data, no affine matrix is needed: `T1_TO_DWI` is set to `header` in the configuration and the warp script resamples by image header. With the default, `matrix`, a participant without a matrix is reported as missing an input.
 
 **Table 1**
 
@@ -106,7 +108,7 @@ The configuration file follows.
 
 <!-- script:00_config.sh -->
 <details>
-<summary>Script <code>00_config.sh</code> (80 lines)</summary>
+<summary>Script <code>00_config.sh</code> (82 lines)</summary>
 
 ```bash title="00_config.sh"
 #!/bin/bash
@@ -124,11 +126,13 @@ export ATLAS_DIR="/path/to/MesoConnect_Atlas"    # unzipped atlas package, plus 
 export OUT="$PROJECT/derivatives/mesoconnect"    # everything this workflow writes
 export FORCE="${FORCE:-0}"                        # 1 = recompute existing outputs
 
-# --- tract definition (one tract per run; change these four lines and rerun Steps 2-9) ---
+# --- tract definition (one tract per run; change these lines and rerun Steps 2-9) ---
 export TRACT="l_vta_l_hipp"                      # name used for all outputs
 export SEED_MNI="$ATLAS_DIR/roi_maps/left_VTA_0.25_bin.nii.gz"
 export TARGET_MNI="$ATLAS_DIR/roi_maps/HPC_L_0.5_bin.nii.gz"
 export ATLAS_MNI="$ATLAS_DIR/vta_posterior_hpc/left_vta_posterior_hpc_mni152_1mm_thr50.nii.gz"
+# Streamline file of the same pathway; read only by the atlas-streamline route (appendix).
+export ATLAS_STREAMLINES_MNI="$ATLAS_DIR/vta_posterior_hpc/left_vta_posterior_hpc_mni152_1mm.tck"
 
 # --- T1 -> DWI transform (Step 2): "matrix" = xfm/<subj>/str2diff.mat, "header" = same grid
 export T1_TO_DWI="matrix"

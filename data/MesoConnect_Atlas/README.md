@@ -40,7 +40,7 @@ The `templates` directory contains the skull-stripped FSL MNI152 1 mm T1 referen
 Atlas files use this pattern:
 
 ```text
-{hemisphere}_{pathway}_mni152_1mm_{map_type}.nii.gz
+{hemisphere}_{pathway}_mni152_1mm_{map_type}.nii.gz or {hemisphere}_{pathway}_mni152_1mm_{map_type}.tck
 ```
 
 For example:
@@ -48,6 +48,7 @@ For example:
 ```text
 inferior_vta_nac/left_inferior_vta_nac_mni152_1mm_overlap_prop.nii.gz
 inferior_vta_nac/left_inferior_vta_nac_mni152_1mm_thr50.nii.gz
+inferior_vta_nac/left_inferior_vta_nac_mni152_1mm.tck
 ```
 
 Naming fields:
@@ -55,7 +56,7 @@ Naming fields:
 - `hemisphere`: `left` or `right`
 - `pathway`: manuscript-aligned pathway name written in lowercase snake case
 - `mni152_1mm`: FSL MNI152 standard space with 1 mm isotropic voxels
-- `map_type`: `overlap_prop` or `thr50`
+- `map_type`: `overlap_prop` or `thr50` or files ending in `tck`
 
 ## Map types
 
@@ -70,6 +71,12 @@ Use these maps to visualize spatial consistency or to create a custom participan
 Files ending in `_thr50.nii.gz` are binary maps. A voxel has value 1 when the tract was present in at least 50% of the contributing participants and value 0 otherwise.
 
 The manuscript treats the 50% map as the conservative primary atlas for atlas-guided tractography. Registration uncertainty and interparticipant anatomical variation may still justify controlled dilation in a new dataset.
+
+### 50% consensus map
+
+Files ending in `.tck` are streamline-based atlas templates. 
+
+This can be used to sample tract microstructure, either by measuring microstructure along the tract (100 or any other number of nodes), or taking the mean microstructure over the tract. Registration uncertainty and interparticipant anatomical variation are important concerns with using this file. If you do not care so much about anatomical location varying slightly amongst participants, this could be a feasible approach provided you have great image registration and quality control.
 
 ## Image space and dimensions
 
@@ -112,6 +119,13 @@ fsleyes "$FSLDIR/data/standard/MNI152_T1_1mm.nii.gz" \
   inferior_vta_nac/left_inferior_vta_nac_mni152_1mm_thr50.nii.gz
 ```
 
+### View the streamline based atlas (.tck file)
+
+```bash
+mrview "$FSLDIR/data/standard/MNI152_T1_1mm.nii.gz" \
+  inferior_vta_nac/left_inferior_vta_nac_mni152_1mm.tck
+```
+
 ### Create a custom 25% binary map
 
 Create derivatives outside the release directories so the distributed atlas files remain unchanged.
@@ -151,7 +165,7 @@ Atlas-constrained tractography is not an independent anatomical validation becau
 
 Please cite the MesoConnect manuscript:
 
-Elliott BL, Mopuru R, Hoffman LJ, Leong JK, Volkow ND, Olson IR, and Murty VP. *Mapping Mesolimbic Dopamine Projections to Subcortical Circuits Underlying Adaptive Behavior: A Human 7T Diffusion Tractography Atlas.*
+Elliott BL, Mopuru R, Hoffman LJ, Leong JK, Zweben D, Volkow ND, Olson IR, and Murty VP. *Mapping Mesolimbic Dopamine Projections to Subcortical Circuits Underlying Adaptive Behavior: A Human 7T Diffusion Tractography Atlas.*
 
 Add the final journal citation and DOI here when they become available.
 

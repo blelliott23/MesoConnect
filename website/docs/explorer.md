@@ -7,7 +7,7 @@ title: "Explorer"
 
 The Node-wise Tract Explorer is a browser-based viewer for node-wise statistical results distributed with this site. It reads a results file in the browser, without uploading it, and presents each analysis as a table row that expands to show the node-wise *t*-value profile, the clusters identified, and, where both hemispheres are present, a left–right comparison. Whole-tract and quartile results are tabular and do not require it.
 
-**[Open the Explorer](https://mesoconnect.vercel.app/explorer/)** · [sample file](https://mesoconnect.vercel.app/explorer/sample_results.csv) (synthetic data in the expected format)
+**[Open the Explorer](pathname:///explorer/)** · [sample file](pathname:///explorer/sample_results.csv) (synthetic data in the expected format)
 
 ## Input format
 
