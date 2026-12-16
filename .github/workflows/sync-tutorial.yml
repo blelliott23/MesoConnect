@@ -23,7 +23,7 @@ jobs:
       upstream: ${{ steps.plan.outputs.upstream }}
       operation: ${{ steps.plan.outputs.operation }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           ref: main
           persist-credentials: false
@@ -49,7 +49,7 @@ jobs:
           } >> "$GITHUB_OUTPUT"
           echo "Upstream: $upstream. Operation: $operation."
 
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         if: steps.plan.outputs.operation == 'sync'
         with:
           repository: ${{ env.UPSTREAM_REPO }}
@@ -61,7 +61,7 @@ jobs:
         if: steps.plan.outputs.operation == 'sync'
         run: python3 .github/scripts/sync-tutorial.py .upstream-tutorial
 
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         if: steps.plan.outputs.operation == 'sync'
         with:
           node-version: 22
@@ -83,11 +83,11 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           ref: ${{ needs.validate.outputs.base }}
 
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         if: needs.validate.outputs.operation == 'sync'
         with:
           repository: ${{ env.UPSTREAM_REPO }}
