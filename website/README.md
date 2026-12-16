@@ -46,6 +46,6 @@ The build uses Vercel's root path and writes the site to `build/`, which is igno
 
 ## Synchronizing from upstream
 
-The [sync workflow](../.github/workflows/sync-tutorial.yml) checks upstream `main` at 23 minutes past each hour. It can also be run manually from GitHub Actions. It verifies the upstream atlas ZIP checksum, builds the Vercel site, and commits the website, ZIPs, and extracted atlas files together. It preserves this README and `vercel.json`, and adapts the upstream site URL and static links for the Vercel domain.
+The [sync workflow](../.github/workflows/sync-tutorial.yml) checks upstream `main` every Monday at 9:23 a.m. Eastern time. It can also be run manually from GitHub Actions. It verifies the upstream atlas ZIP checksum, builds the Vercel site, and commits the website, ZIPs, and extracted atlas files together. It preserves this README and `vercel.json`, and adapts the upstream site URL and static links for the Vercel domain.
 
 After 35 days without a commit on `main`, the workflow makes an empty commit to keep the schedule active through GitHub's 60-day public-repository inactivity limit.

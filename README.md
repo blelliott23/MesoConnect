@@ -57,7 +57,7 @@ The primary tutorial is deployed by Vercel from this repository's [`website/`](w
 
 https://mesoconnect.vercel.app/
 
-Edit the tutorial in [DiffusionTensorImaging-Repos/MesoConnect-Tutorial](https://github.com/DiffusionTensorImaging-Repos/MesoConnect-Tutorial), which also publishes to [GitHub Pages](https://diffusiontensorimaging-repos.github.io/MesoConnect-Tutorial/). The [sync workflow](.github/workflows/sync-tutorial.yml) checks upstream `main` hourly, verifies the atlas ZIP and builds the site before pushing the tutorial and atlas to this repository. Vercel deploys from those pushes to `main`.
+Edit the tutorial in [DiffusionTensorImaging-Repos/MesoConnect-Tutorial](https://github.com/DiffusionTensorImaging-Repos/MesoConnect-Tutorial), which also publishes to [GitHub Pages](https://diffusiontensorimaging-repos.github.io/MesoConnect-Tutorial/). The [sync workflow](.github/workflows/sync-tutorial.yml) checks upstream `main` every Monday at 9:23 a.m. Eastern time, verifies the atlas ZIP and builds the site before pushing the tutorial and atlas to this repository. Vercel deploys from those pushes to `main`.
 
 ### Legacy static site
 
